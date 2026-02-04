@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F5M PANEL</title>
+    <style>
+        /* التنسيقات العامة */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Courier New', monospace; }
+        body {
+            color: #0f0;
+            background-color: #0a0a0a;
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+        /* الخلفية المتحركة "الهاكرزية" */
+        #matrix-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            opacity: 0.15;
+        }
+        /* الحاويات الرئيسية */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        /* تنسيقات الهيدر والعناوين */
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            border-bottom: 2px solid #0f0;
+            margin-bottom: 40px;
+            background: rgba(10, 30, 10, 0.7);
+            border-radius: 10px;
+        }
+        h1, h2, h3 {
+            color: #0f0;
+            text-shadow: 0 0 8px #0f0;
+            margin-bottom: 15px;
+        }
+        h1 { font-size: 2.8em; }
+        h2 { font-size: 2em; border-right: 4px solid #0f0; padding-right: 15px; }
+        /* تنسيقات بطاقة تسجيل الدخول */
+        .login-card, .dashboard-section, .friend-card {
+            background: rgba(0, 20, 0, 0.75);
+            border: 1px solid #0a0;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        .login-card:hover, .dashboard-section:hover, .friend-card:hover {
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.4);
+            border-color: #0f0;
+        }
+        /* تنسيقات حقول الإدخال والأزرار */
+        .form-group { margin-bottom: 20px; }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #8f8;
+            font-weight: bold;
+        }
+        input[type="text"], input[type="password"], textarea {
+            width: 100%;
+            padding: 12px 15px;
+            background: #111;
+            border: 1px solid #0a0;
+            border-radius: 4px;
+            color: #0f0;
+            font-size: 1em;
+            direction: ltr;
+            text-align: left;
+            resize: vertical;
+        }
+        input:focus, textarea:focus { outline: none; border-color: #0f0; box-shadow: 0 0 8px #0f0; }
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(to bottom, #0a0, #060);
+            color: #000;
+            border: 1px solid #0f0;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .btn:hover {
+            background: linear-gradient(to bottom, #0f0, #0a0);
+            color: #fff;
+            box-shadow: 0 0 15px #0f0;
+        }
+        .btn-delete {
+            background: linear-gradient(to bottom, #a00, #600);
+            border-color: #f00;
+            font-size: 0.9em;
+            padding: 8px 15px;
+            width: auto;
+        }
+        .btn-delete:hover {
+            background: linear-gradient(to bottom, #f00, #a00);
+            box-shadow: 0 0 10px #f00;
+        }
+        /* روابط نصية */
+        .text-link {
+            color: #0f0;
+            background: none;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 1em;
+            padding: 5px 10px;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+        .text-link:hover {
+            color: #fff;
+            text-shadow: 0 0 10px #0f0;
+        }
+        .text-refresh {
+            color: #0af;
+        }
+        .text-refresh:hover {
+            color: #0ff;
+            text-shadow: 0 0 10px #0af;
+        }
+        .text-info {
+            color: #0cf;
+            margin-left: 10px;
+        }
+        .text-info:hover {
+            color: #0ff;
+            text-shadow: 0 0 10px #0cf;
+        }
+        /* تنسيقات منطقة التحميل والرسائل */
+        #loading, #message {
+            text-align: center;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            font-weight: bold;
+            display: none;
+        }
+        #loading { background: rgba(0, 30, 0, 0.8); color: #8f8; border: 1px dashed #0f0; }
+        #message.success { background: rgba(0, 30, 0, 0.8); color: #0f0; border: 1px solid #0f0; }
+        #message.error { background: rgba(30, 0, 0, 0.8); color: #f44; border: 1px solid #f00; }
+        /* تنسيقات لوحة المعلومات وقائمة الأصدقاء */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .info-item {
+            background: rgba(15, 40, 15, 0.6);
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #0f0;
+        }
+        .info-label { color: #8f8; font-size: 0.9em; }
+        .info-value {
+            color: #0f0;
+            font-size: 1.2em;
+            font-weight: bold;
+            word-break: break-all;
+        }
+        #friendsList {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .friend-card h4 { color: #8f8; margin-bottom: 10px; border-bottom: 1px solid #0a0; padding-bottom: 5px; }
+        /* عرض البايو */
+        .bio-display {
+            padding: 10px;
+            background: rgba(0, 20, 0, 0.6);
+            border: 1px solid #0a0;
+            border-radius: 5px;
+            margin-top: 10px;
+            color: #8ff;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        /* عناوين القسم مع الروابط */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .section-header h3 {
+            margin: 0;
+        }
+        /* تنسيق خاص لعرض البايو في المعلومات */
+        .bio-item {
+            grid-column: 1 / -1;
+        }
+        .bio-item .info-value {
+            font-size: 1em;
+            line-height: 1.5;
+            padding: 10px;
+            background: rgba(0, 25, 0, 0.5);
+            border-radius: 5px;
+            border: 1px solid #0a0;
+            margin-top: 5px;
+        }
+        /* التكيف مع الشاشات الصغيرة */
+        @media (max-width: 768px) {
+            .container { padding: 10px; }
+            h1 { font-size: 2em; }
+            h2 { font-size: 1.6em; }
+            .info-grid, #friendsList { grid-template-columns: 1fr; }
+            .btn { padding: 10px 20px; }
+            .section-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+        }
+    </style>
+    <!-- مكتبة three.js لإنشاء خلفية المصفوفة المتحركة -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <!-- خلفية المصفوفة المتحركة -->
+    <canvas id="matrix-bg"></canvas>
+
+    <div class="container">
+        <!-- رأس الصفحة -->
+        <header>
+            <h1 id="siteTitle">𓆰 F5M PANEL 𓆪</h1>
+            <p id="siteSubtitle">نظام إدارة حسابات فري فاير</p>
+        </header>
+
+        <!-- قسم تسجيل الدخول (يظهر أولاً) -->
+        <section id="loginSection">
+            <div class="login-card">
+                <h2>𓆰 تسجيل الدخول إلى النظام 𓆪</h2>
+                <p>أدخل بيانات حساب فري فاير الخاص بك للوصول إلى لوحة التحكم.</p>
+                <div class="form-group">
+                    <label for="uidInput">𓆩 أيدي الحساب (UID):</label>
+                    <input type="text" id="uidInput" placeholder="مثال: 43780868555" dir="ltr">
+                </div>
+                <div class="form-group">
+                    <label for="passwordInput">𓆩 كلمة المرور:</label>
+                    <input type="password" id="passwordInput" placeholder="أدخل كلمة مرور حسابك" dir="ltr">
+                </div>
+                <button class="btn" onclick="login()">𓆩 دخول إلى لوحة التحكم 𓆪</button>
+            </div>
+        </section>
+
+        <!-- قسم التحميل -->
+        <div id="loading">
+            <p>𓆩 جاري تجهيز الصفحة والتحقق من البيانات 𓆪</p>
+            <p>يرجى الانتظار، يتم الآن التواصل مع سيرفرات F5M...</p>
+        </div>
+
+        <!-- قسم الرسائل -->
+        <div id="message"></div>
+
+        <!-- لوحة التحكم (مخفية في البداية) -->
+        <section id="dashboardSection" style="display: none;">
+            <!-- عنوان لوحة التحكم -->
+            <div class="dashboard-section" style="text-align: center; background: rgba(0, 30, 0, 0.7);">
+                <h2 style="margin-bottom: 10px;">𓆰 لوحة تحكم F5M 𓆪</h2>
+                <p style="color: #8f8; margin-bottom: 10px;">مرحباً، <span id="userNameDisplay"></span></p>
+            </div>
+
+            <!-- معلومات الحساب -->
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h2>𓆰 معلومات الحساب المسجل 𓆪</h2>
+                    <span class="text-link text-info" onclick="refreshAccountInfo()">تحديث المعلومات</span>
+                </div>
+                <div class="info-grid" id="accountInfoGrid">
+                    <!-- سيتم ملء هذه المنطقة ديناميكياً بالبيانات -->
+                </div>
+            </div>
+
+            <!-- تغيير البايو -->
+            <div class="dashboard-section">
+                <h2>𓆰 تغيير البايو (الوصف) 𓆪</h2>
+                <p>يمكنك هنا تغيير الوصف (البايو) الخاص بحسابك في فري فاير</p>
+                
+                <div id="currentBioContainer" style="margin-bottom: 15px;">
+                    <p style="margin: 0; color: #8f8;"><strong>𓆩 البايو الحالي:</strong></p>
+                    <div class="bio-display" id="currentBioDisplay">جاري جلب البايو...</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="newBioInput">𓆩 البايو الجديد:</label>
+                    <input type="text" id="newBioInput" placeholder="أدخل البايو الجديد (الوصف) لحسابك" maxlength="100">
+                    <small style="color: #8f8; display: block; margin-top: 5px;">الحد الأقصى: 100 حرفاً</small>
+                </div>
+                <button class="btn" onclick="changeBio()">𓆩 تغيير البايو 𓆪</button>
+            </div>
+
+            <!-- إدارة الأصدقاء: الإضافة -->
+            <div class="dashboard-section">
+                <h2>𓆰 إدارة قائمة الأصدقاء 𓆪</h2>
+                <h3>𓆩 إضافة لاعب جديد:</h3>
+                <div class="form-group">
+                    <label for="friendUidInput">𓆩 أيدي اللاعب المستهدف (UID):</label>
+                    <input type="text" id="friendUidInput" placeholder="مثال: 9804513877" dir="ltr">
+                </div>
+                <button class="btn" onclick="addFriend()">𓆩 إرسال طلب الصداقة 𓆪</button>
+            </div>
+
+            <!-- قائمة الأصدقاء الحالية -->
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h3>𓆩 قائمة الأصدقاء الحالية:</h3>
+                    <span class="text-link text-refresh" onclick="refreshFriendsList()">تحديث قائمة الاصدقاء</span>
+                </div>
+                <p id="friendsCountText">تم تحميل 0 صديق.</p>
+                <div id="friendsList">
+                    <!-- سيتم ملء هذه المنطقة ديناميكياً بقائمة الأصدقاء -->
+                </div>
+            </div>
+
+            <!-- زر تسجيل الخروج -->
+            <div style="text-align: center; margin-top: 40px;">
+                <button class="btn btn-delete" onclick="logout()">𓆩 تسجيل الخروج 𓆪</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- JavaScript الكود الرئيسي -->
+    <script>
+        // ========== متغيرات التخزين ==========
+        let currentJWT = '';
+        let currentUID = '';
+        let currentPassword = '';
+        let currentAccountName = '';
+        let currentAccountId = '';
+        let currentBio = '';
+
+        // إعدادات APIs (بدون تخزين)
+        const apiSettings = {
+            jwt: 'https://api-jwt-alli-ff-d5m-v1.vercel.app/get',
+            friendsList: 'https://api-list-alliff-d5m-v1.vercel.app/',
+            addRemove: 'https://api-add-and-remove-alliff-d5m.vercel.app/',
+            bio: 'https://api-bio-alliff-d5m.vercel.app/bio',
+            info: 'https://api-info-alliff-d5m-v1.vercel.app/info='
+        };
+
+        // ========== دالة CORS Proxy ==========
+        async function fetchWithCorsProxy(url, options = {}) {
+            const proxies = [
+                'https://api.allorigins.win/raw?url=',
+                'https://corsproxy.io/?',
+                'https://thingproxy.freeboard.io/fetch/',
+                'https://proxy.cors.sh/'
+            ];
+            
+            let lastError = null;
+            
+            for (let i = 0; i < proxies.length; i++) {
+                try {
+                    const proxyUrl = proxies[i] + encodeURIComponent(url);
+                    console.log(`جرب الـ proxy: ${i + 1}`);
+                    
+                    const response = await fetch(proxyUrl, {
+                        ...options,
+                        headers: {
+                            ...options.headers,
+                            'Accept': 'application/json',
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        console.log(`الـ proxy رقم ${i + 1} نجح!`);
+                        return response;
+                    } else {
+                        lastError = new Error(`Proxy ${i + 1} فشل مع حالة: ${response.status}`);
+                    }
+                } catch (error) {
+                    lastError = error;
+                }
+            }
+            
+            // إذا فشلت جميع الـ proxies، جرب الوصول المباشر
+            try {
+                console.log('جرب الوصول المباشر بدون proxy...');
+                const directResponse = await fetch(url, options);
+                if (directResponse.ok) return directResponse;
+                throw new Error(`Direct access failed: ${directResponse.status}`);
+            } catch (directError) {
+                throw lastError || directError;
+            }
+        }
+
+        // ========== دالة فك ترميز HTML للألوان في البايو ==========
+        function decodeBioWithColors(bioText) {
+            if (!bioText) return '';
+            
+            // فك رموز HTML الأساسية
+            let decoded = bioText
+                .replace(/\[b\]/g, '<strong>')
+                .replace(/\[\/b\]/g, '</strong>')
+                .replace(/\[c\]/g, '<span style="color:')
+                .replace(/\[\/c\]/g, '</span>')
+                .replace(/\[FF0000\]/g, '#ff0000;">')
+                .replace(/\[00ff90\]/g, '#00ff90;">')
+                .replace(/\[ffffff\]/g, '#ffffff;">')
+                .replace(/\[000000\]/g, '#000000;">');
+            
+            // إضافة أي تنسيقات ألوان أخرى
+            decoded = decoded.replace(/\[([0-9A-Fa-f]{6})\]/g, '#$1;">');
+            
+            return decoded;
+        }
+
+        // ========== دالة جلب معلومات الحساب من API مباشرة ==========
+        async function getAccountInfo(accountId) {
+            try {
+                console.log(`جلب معلومات الحساب لـ Account ID: ${accountId}`);
+                const infoUrl = `${apiSettings.info}${accountId}`;
+                const response = await fetchWithCorsProxy(infoUrl);
+                
+                if (!response.ok) {
+                    throw new Error(`خطأ HTTP: ${response.status}`);
+                }
+                
+                const infoData = await response.json();
+                console.log('معلومات الحساب المستلمة:', infoData);
+                
+                // استخراج البايو من signature
+                if (infoData.socialInfo && infoData.socialInfo.signature) {
+                    currentBio = infoData.socialInfo.signature;
+                    document.getElementById('currentBioDisplay').innerHTML = decodeBioWithColors(currentBio);
+                    
+                    return {
+                        bio: currentBio,
+                        nickname: infoData.basicInfo?.nickname || currentAccountName,
+                        level: infoData.basicInfo?.level || 0,
+                        region: infoData.basicInfo?.region || 'غير معروف'
+                    };
+                } else {
+                    currentBio = 'لا يوجد بايو';
+                    document.getElementById('currentBioDisplay').textContent = 'لا يوجد بايو';
+                    return null;
+                }
+                
+            } catch (error) {
+                console.error('خطأ في جلب معلومات الحساب:', error);
+                currentBio = 'تعذر جلب البايو';
+                document.getElementById('currentBioDisplay').textContent = 'تعذر جلب البايو';
+                return null;
+            }
+        }
+
+        // ========== دالة تحديث معلومات الحساب (تذهب للAPI مباشرة) ==========
+        async function refreshAccountInfo() {
+            if (!currentAccountId) {
+                showMessage('𓆩 لا يوجد Account ID متاح. 𓆪', 'error');
+                return;
+            }
+            
+            try {
+                showMessage('𓆩 جاري جلب معلومات الحساب الجديدة ... 𓆪', 'success');
+                const accountInfo = await getAccountInfo(currentAccountId);
+                
+                if (accountInfo) {
+                    showMessage('𓆩 تم جلب معلومات الحساب الجديدة بنجاح! 𓆪', 'success');
+                    
+                    // تحديث معلومات الحساب في الواجهة
+                    updateAccountInfoDisplay(accountInfo);
+                } else {
+                    showMessage('𓆩 لم يتم العثور على معلومات الحساب. 𓆪', 'error');
+                }
+            } catch (error) {
+                console.error('خطأ في جلب معلومات الحساب:', error);
+                showMessage(`𓆩 فشل في جلب المعلومات: ${error.message} 𓆪`, 'error');
+            }
+        }
+
+        // ========== دالة تحديث عرض معلومات الحساب ==========
+        function updateAccountInfoDisplay(info) {
+            const grid = document.getElementById('accountInfoGrid');
+            grid.innerHTML = `
+                <div class="info-item">
+                    <div class="info-label">𓆩 اسم الحساب:</div>
+                    <div class="info-value">${info.nickname || currentAccountName || 'غير متاح'}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">𓆩 الأيدي (UID):</div>
+                    <div class="info-value">${currentUID || 'غير متاح'}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">𓆩 المستوى:</div>
+                    <div class="info-value">${info.level || 0}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">𓆩 المنطقة:</div>
+                    <div class="info-value">${info.region || 'غير معروف'}</div>
+                </div>
+                <div class="info-item bio-item">
+                    <div class="info-label">𓆩 البايو الحالي:</div>
+                    <div class="info-value" id="accountBioValue">${decodeBioWithColors(currentBio) || 'لا يوجد'}</div>
+                </div>
+            `;
+        }
+
+        // ========== تهيئة خلفية المصفوفة المتحركة ==========
+        function initMatrixBackground() {
+            const canvas = document.getElementById('matrix-bg');
+            const context = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const arabicChars = 'عليففريحياتحاسب01010110100101';
+            const chars = arabicChars.split('');
+            const fontSize = 14;
+            const columns = canvas.width / fontSize;
+            const drops = Array(Math.floor(columns)).fill(1);
+
+            function drawMatrix() {
+                context.fillStyle = 'rgba(5, 5, 5, 0.05)';
+                context.fillRect(0, 0, canvas.width, canvas.height);
+                context.fillStyle = '#0f0';
+                context.font = `${fontSize}px 'Courier New', monospace`;
+
+                for (let i = 0; i < drops.length; i++) {
+                    const text = chars[Math.floor(Math.random() * chars.length)];
+                    context.fillText(text, i * fontSize, drops[i] * fontSize);
+                    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                    drops[i]++;
+                }
+            }
+            setInterval(drawMatrix, 35);
+            window.addEventListener('resize', () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            });
+        }
+
+        // ========== دالة تسجيل الدخول الرئيسية ==========
+        async function login() {
+            const uid = document.getElementById('uidInput').value.trim();
+            const password = document.getElementById('passwordInput').value.trim();
+
+            if (!uid || !password) {
+                showMessage('𓆩 الرجاء إدخال كل من الأيدي (UID) وكلمة المرور. 𓆪', 'error');
+                return;
+            }
+
+            // إظهار رسالة الانتظار وإخفاء واجهة الدخول
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('message').style.display = 'none';
+
+            currentUID = uid;
+            currentPassword = password;
+
+            try {
+                // 1. جلب JWT وبيانات الحساب مباشرة - كل مرة جديدة
+                const apiUrl = `${apiSettings.jwt}?uid=${uid}&password=${encodeURIComponent(password)}`;
+                const jwtResponse = await fetchWithCorsProxy(apiUrl);
+                
+                if (!jwtResponse.ok) {
+                    throw new Error(`خطأ HTTP: ${jwtResponse.status}`);
+                }
+                
+                const jwtData = await jwtResponse.json();
+
+                if (jwtData.status !== 'success' || !jwtData.token) {
+                    throw new Error(jwtData.message || 'فشل في الحصول على رمز الدخول.');
+                }
+
+                // تحديث المتغيرات من مباشرة - بدون تخزين
+                currentJWT = jwtData.token;
+                currentAccountName = jwtData.decoded_token?.nickname || jwtData.account_info?.nickname || 'غير معروف';
+                currentAccountId = jwtData.account_info?.account_id || jwtData.decoded_token?.account_id || '';
+
+                // 2. جلب معلومات الحساب و البايو مباشرة - كل مرة جديدة
+                let accountInfo = null;
+                if (currentAccountId) {
+                    accountInfo = await getAccountInfo(currentAccountId);
+                }
+
+                // 3. تحديث واجهة معلومات الحساب من البيانات الطازجة
+                if (accountInfo) {
+                    updateAccountInfoDisplay(accountInfo);
+                } else {
+                    // إذا لم نستطع جلب المعلومات، نستخدم البيانات من JWT
+                    const grid = document.getElementById('accountInfoGrid');
+                    grid.innerHTML = `
+                        <div class="info-item">
+                            <div class="info-label">𓆩 اسم الحساب:</div>
+                            <div class="info-value">${currentAccountName}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">𓆩 uid:</div>
+                            <div class="info-value">${currentAccountId || 'غير متاح'}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">𓆩 المستوى:</div>
+                            <div class="info-value">غير متاح</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">𓆩 المنطقة:</div>
+                            <div class="info-value">غير معروف</div>
+                        </div>
+                        <div class="info-item bio-item">
+                            <div class="info-label">𓆩 البايو الحالي:</div>
+                            <div class="info-value" id="accountBioValue">${currentBio || 'غير متاح'}</div>
+                        </div>
+                    `;
+                }
+
+                // 4. جلب قائمة الأصدقاء مباشرة - كل مرة جديدة
+                await loadFriendsList();
+
+                // إخفاء التحميل وإظهار لوحة التحكم
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('dashboardSection').style.display = 'block';
+                document.getElementById('userNameDisplay').textContent = currentAccountName;
+                
+                // عرض رسالة الترحيب
+                showMessage(`𓆩 تم تسجيل الدخول بنجاح! مرحباً ${currentAccountName}. 𓆪`, 'success');
+
+            } catch (error) {
+                console.error('خطأ في تسجيل الدخول:', error);
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('loginSection').style.display = 'block';
+                showMessage(`𓆩 فشل في تسجيل الدخول: ${error.message}. تأكد من اتصالك بالإنترنت. 𓆪`, 'error');
+            }
+        }
+
+        // ========== دالة تغيير البايو ==========
+        async function changeBio() {
+            const newBio = document.getElementById('newBioInput').value.trim();
+            
+            if (!newBio) {
+                showMessage('𓆩 الرجاء إدخال بايو جديد. 𓆪', 'error');
+                return;
+            }
+            
+            if (newBio.length > 100) {
+                showMessage('𓆩 البايو لا يمكن أن يتجاوز 100 حرفاً. 𓆪', 'error');
+                return;
+            }
+
+            try {
+                showMessage('𓆩 جاري تغيير البايو... 𓆪', 'success');
+                
+                const apiUrl = `${apiSettings.bio}?uid=${currentUID}&password=${encodeURIComponent(currentPassword)}&new_bio=${encodeURIComponent(newBio)}`;
+                const response = await fetchWithCorsProxy(apiUrl);
+                const data = await response.json();
+                
+                if (data.message && data.message.includes('تم تغيير البايو بنجاح')) {
+                    currentBio = newBio;
+                    document.getElementById('currentBioDisplay').textContent = newBio;
+                    
+                    // تحديث البايو في لوحة المعلومات
+                    const bioElement = document.getElementById('accountBioValue');
+                    if (bioElement) {
+                        bioElement.textContent = newBio;
+                    }
+                    
+                    document.getElementById('newBioInput').value = '';
+                    showMessage(`𓆩 ${data.message} 𓆪`, 'success');
+                } else {
+                    throw new Error(data.message || 'فشل في تغيير البايو.');
+                }
+                
+            } catch (error) {
+                console.error('خطأ في تغيير البايو:', error);
+                showMessage(`𓆩 فشل في تغيير البايو: ${error.message} 𓆪`, 'error');
+            }
+        }
+
+        // ========== دالة جلب وعرض قائمة الأصدقاء مباشرة ==========
+        async function loadFriendsList() {
+            if (!currentJWT) return;
+
+            try {
+                const friendsUrl = `${apiSettings.friendsList}${currentJWT}`;
+                console.log('جلب قائمة الأصدقاء:', friendsUrl);
+                const friendsResponse = await fetchWithCorsProxy(friendsUrl);
+                const friendsData = await friendsResponse.json();
+
+                if (friendsData.status !== 'success') {
+                    throw new Error(friendsData.message || 'فشل في جلب قائمة الأصدقاء.');
+                }
+
+                const friendsListContainer = document.getElementById('friendsList');
+                const friendsCountText = document.getElementById('friendsCountText');
+
+                friendsCountText.textContent = `تم تحميل ${friendsData.friends_count || 0} صديق.`;
+
+                if (!friendsData.friends_list || friendsData.friends_list.length === 0) {
+                    friendsListContainer.innerHTML = '<div class="friend-card"><p>𓆩 لا يوجد أصدقاء في القائمة حالياً. 𓆪</p></div>';
+                    return;
+                }
+
+                friendsListContainer.innerHTML = friendsData.friends_list.map(friend => `
+                    <div class="friend-card">
+                        <h4>𓆩 ${friend.name} 𓆪</h4>
+                        <p><strong>الأيدي (UID):</strong> <span dir="ltr">${friend.uid}</span></p>
+                        <button class="btn btn-delete" onclick="removeFriend('${friend.uid}')">𓆩 حذف من الأصدقاء 𓆪</button>
+                    </div>
+                `).join('');
+
+            } catch (error) {
+                console.error('خطأ في جلب قائمة الأصدقاء:', error);
+                document.getElementById('friendsList').innerHTML = '<div class="friend-card"><p>𓆩 فشل في تحميل قائمة الأصدقاء. 𓆪</p></div>';
+                showMessage('𓆩 فشل في تحميل قائمة الأصدقاء. 𓆪', 'error');
+            }
+        }
+
+        // ========== دالة تحديث قائمة الأصدقاء (تذهب دائماً للAPI) ==========
+        async function refreshFriendsList() {
+            if (!currentJWT) {
+                showMessage('𓆩 يرجى تسجيل الدخول أولاً. 𓆪', 'error');
+                return;
+            }
+
+            showMessage('𓆩 جاري جلب قائمة الأصدقاء الجديدة ... 𓆪', 'success');
+            
+            try {
+                // إعادة جلب JWT أولاً دائماً من API
+                const apiUrl = `${apiSettings.jwt}?uid=${currentUID}&password=${encodeURIComponent(currentPassword)}`;
+                console.log('تجديد JWT من API لتحديث قائمة الأصدقاء');
+                const jwtResponse = await fetchWithCorsProxy(apiUrl);
+                
+                if (!jwtResponse.ok) {
+                    throw new Error(`خطأ في تحديث JWT: ${jwtResponse.status}`);
+                }
+                
+                const jwtData = await jwtResponse.json();
+
+                if (jwtData.status !== 'success' || !jwtData.token) {
+                    throw new Error(jwtData.message || 'فشل في تحديث رمز الدخول.');
+                }
+
+                currentJWT = jwtData.token;
+                console.log('تم تجديد JWT بنجاح:', currentJWT.substring(0, 50) + '...');
+                
+                // ثم جلب قائمة الأصدقاء الجديدة دائماً من API
+                await loadFriendsList();
+                
+                showMessage('𓆩 تم جلب قائمة الأصدقاء الجديدة بنجاح! 𓆪', 'success');
+                
+            } catch (error) {
+                console.error('خطأ في تحديث قائمة الأصدقاء:', error);
+                showMessage(`𓆩 فشل في جلب القائمة: ${error.message} 𓆪`, 'error');
+            }
+        }
+
+        // ========== دالة إضافة صديق جديد ==========
+        async function addFriend() {
+            const friendUid = document.getElementById('friendUidInput').value.trim();
+
+            if (!friendUid) {
+                showMessage('𓆩 الرجاء إدخال أيدي (UID) اللاعب الذي تريد إضافته. 𓆪', 'error');
+                return;
+            }
+
+            try {
+                showMessage('𓆩 جاري إرسال طلب الصداقة... 𓆪', 'success');
+                
+                const apiUrl = `${apiSettings.addRemove}add/${currentUID}/${encodeURIComponent(currentPassword)}/${friendUid}`;
+                console.log('إرسال طلب إضافة صديق إلى API:', apiUrl);
+                const response = await fetchWithCorsProxy(apiUrl);
+                
+                if (!response.ok) {
+                    throw new Error(`خطأ HTTP: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('رد API على إضافة صديق:', data);
+
+                if (data.status === 'success') {
+                    // إفراغ حقل الإدخال
+                    document.getElementById('friendUidInput').value = '';
+                    // عرض رسالة النجاح فقط دون تحديث القائمة
+                    showMessage(`𓆩 ${data.message} (اللاعب: ${friendUid}) 𓆪`, 'success');
+                } else {
+                    throw new Error(data.message || 'فشل غير معروف في الإضافة.');
+                }
+            } catch (error) {
+                console.error('خطأ في إضافة الصديق:', error);
+                showMessage(`𓆩 فشل في إرسال طلب الصداقة: ${error.message} 𓆪`, 'error');
+            }
+        }
+
+        // ========== دالة حذف صديق من القائمة ==========
+        async function removeFriend(friendUid) {
+            if (!confirm(`𓆩 هل أنت متأكد من حذف اللاعب (UID: ${friendUid}) من قائمة أصدقائك؟ 𓆪`)) {
+                return;
+            }
+
+            try {
+                showMessage('𓆩 جاري حذف اللاعب من قائمة الأصدقاء... 𓆪', 'success');
+                
+                const apiUrl = `${apiSettings.addRemove}remove/${currentUID}/${encodeURIComponent(currentPassword)}/${friendUid}`;
+                console.log('إرسال طلب حذف صديق إلى API:', apiUrl);
+                const response = await fetchWithCorsProxy(apiUrl);
+                
+                if (!response.ok) {
+                    throw new Error(`خطأ HTTP: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('رد API على حذف صديق:', data);
+
+                if (data.status === 'success') {
+                    // عرض رسالة النجاح فقط دون تحديث القائمة
+                    showMessage(`𓆩 ${data.message} (اللاعب: ${friendUid}) 𓆪`, 'success');
+                } else {
+                    throw new Error(data.message || 'فشل غير معروف في الحذف.');
+                }
+            } catch (error) {
+                console.error('خطأ في حذف الصديق:', error);
+                showMessage(`𓆩 فشل في حذف اللاعب: ${error.message} 𓆪`, 'error');
+            }
+        }
+
+        // ========== دالة تسجيل الخروج ==========
+        function logout() {
+            // تنظيف جميع البيانات من الذاكرة
+            currentJWT = '';
+            currentUID = '';
+            currentPassword = '';
+            currentAccountName = '';
+            currentAccountId = '';
+            currentBio = '';
+            
+            // تنظيف حقول الإدخال
+            document.getElementById('uidInput').value = '';
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('friendUidInput').value = '';
+            document.getElementById('newBioInput').value = '';
+            
+            // إخفاء لوحة التحكم وإظهار تسجيل الدخول
+            document.getElementById('dashboardSection').style.display = 'none';
+            document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('message').style.display = 'none';
+            
+            // مسح معلومات الحساب المعروضة
+            document.getElementById('accountInfoGrid').innerHTML = '';
+            document.getElementById('friendsList').innerHTML = '';
+            document.getElementById('friendsCountText').textContent = 'تم تحميل 0 صديق.';
+            document.getElementById('currentBioDisplay').textContent = 'جاري جلب البايو...';
+            
+            showMessage('𓆩 تم تسجيل الخروج بنجاح. 𓆪', 'success');
+            setTimeout(() => { document.getElementById('message').style.display = 'none'; }, 3000);
+        }
+
+        // ========== دالة مساعدة لعرض الرسائل ==========
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = type;
+            messageDiv.style.display = 'block';
+            if (type === 'success') {
+                setTimeout(() => { messageDiv.style.display = 'none'; }, 5000);
+            }
+        }
+
+        // ========== تهيئة الصفحة عند التحميل ==========
+        window.onload = function() {
+            // تهيئة الخلفية المتحركة
+            initMatrixBackground();
+            
+            // تعيين أحداث لوحة المفاتيح
+            document.getElementById('passwordInput').addEventListener('keypress', function(event) {
+                if (event.key === 'Enter') { login(); }
+            });
+            
+            document.getElementById('uidInput').addEventListener('keypress', function(event) {
+                if (event.key === 'Enter') { 
+                    document.getElementById('passwordInput').focus(); 
+                }
+            });
+            
+            // حدث Enter في حقل البايو الجديد
+            document.getElementById('newBioInput').addEventListener('keypress', function(event) {
+                if (event.key === 'Enter') { changeBio(); }
+            });
+            
+            // حدث Enter في حقل إضافة صديق
+            document.getElementById('friendUidInput').addEventListener('keypress', function(event) {
+                if (event.key === 'Enter') { addFriend(); }
+            });
+        };
+    </script>
+</body>
+</html>

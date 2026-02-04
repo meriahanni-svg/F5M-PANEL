@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F5M PANEL</title>
+    <style>
+        /* التنسيقات العامة */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Courier New', monospace; }
+        body {
+            color: #0f0;
+            background-color: #0a0a0a;
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+        /* الخلفية المتحركة "الهاكرزية" */
+        #matrix-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            opacity: 0.15;
+        }
+        /* الحاوية الرئيسية */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        /* رأس الصفحة */
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            border-bottom: 2px solid #0f0;
+            margin-bottom: 40px;
+            background: rgba(10, 30, 10, 0.7);
+            border-radius: 10px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        @keyframes glow {
+            from { box-shadow: 0 0 10px rgba(0, 255, 0, 0.3); }
+            to { box-shadow: 0 0 25px rgba(0, 255, 0, 0.6); }
+        }
+        h1, h2, h3 {
+            color: #0f0;
+            text-shadow: 0 0 8px #0f0;
+            margin-bottom: 15px;
+        }
+        h1 { 
+            font-size: 3.2em; 
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #0f0, #0a0, #0f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        h2 { 
+            font-size: 2.4em; 
+            border-right: 4px solid #0f0;
+            padding-right: 15px;
+            margin-top: 30px;
+        }
+        h3 { font-size: 1.8em; color: #8f8; }
+        
+        /* قسم المقدمة */
+        .intro-section {
+            background: rgba(0, 20, 0, 0.75);
+            border: 1px solid #0a0;
+            border-radius: 12px;
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.25);
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        .intro-section:hover {
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.4);
+            border-color: #0f0;
+            transform: translateY(-5px);
+        }
+        .intro-text {
+            font-size: 1.2em;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            color: #cfc;
+        }
+        /* قسم المميزات */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+        .feature-card {
+            background: rgba(15, 40, 15, 0.7);
+            border: 1px solid #0a0;
+            border-radius: 10px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 25px rgba(0, 255, 0, 0.3);
+            border-color: #0f0;
+        }
+        .feature-card::before {
+            content: "𓆪";
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 1.5em;
+            color: #0f0;
+            opacity: 0.5;
+        }
+        .feature-card h4 {
+            color: #0f0;
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #0a0;
+        }
+        .feature-card p {
+            color: #8f8;
+            line-height: 1.6;
+        }
+        .feature-icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            color: #0f0;
+            text-shadow: 0 0 10px #0f0;
+        }
+        /* زر البدء */
+        .start-btn-container {
+            text-align: center;
+            margin: 50px 0;
+        }
+        .start-btn {
+            display: inline-block;
+            padding: 18px 60px;
+            background: linear-gradient(45deg, #0a0, #0f0, #0a0);
+            color: #000;
+            border: 2px solid #0f0;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.4em;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(0, 255, 0, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(0, 255, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 255, 0, 0); }
+        }
+        .start-btn:hover {
+            background: linear-gradient(45deg, #0f0, #0a0, #0f0);
+            color: #fff;
+            box-shadow: 0 0 30px #0f0;
+            transform: scale(1.05);
+        }
+        .start-btn::after {
+            content: "𓆩";
+            margin-right: 10px;
+        }
+        .start-btn::before {
+            content: "𓆪";
+            margin-left: 10px;
+        }
+        /* قسم الأمان */
+        .security-section {
+            background: rgba(0, 30, 0, 0.8);
+            border: 1px solid #0a0;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 40px 0;
+            text-align: center;
+        }
+        .security-badge {
+            display: inline-block;
+            background: #0a0;
+            color: #000;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 0 10px 15px;
+            border: 1px solid #0f0;
+        }
+        /* تذييل الصفحة */
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            margin-top: 50px;
+            border-top: 2px solid #0a0;
+            background: rgba(10, 20, 10, 0.7);
+            border-radius: 10px;
+        }
+        .copyright {
+            color: #8f8;
+            font-size: 1em;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px dashed #0a0;
+        }
+        .copyright strong {
+            color: #0f0;
+        }
+        /* كيفية الاستخدام */
+        .steps-section {
+            margin: 40px 0;
+        }
+        .step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: rgba(20, 40, 20, 0.5);
+            border-radius: 8px;
+            border-left: 4px solid #0f0;
+        }
+        .step-number {
+            background: #0f0;
+            color: #000;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-left: 15px;
+            flex-shrink: 0;
+        }
+        .step-content h4 {
+            color: #8f8;
+            margin-bottom: 10px;
+        }
+        .step-content p {
+            color: #cfc;
+        }
+        /* التكيف مع الشاشات الصغيرة */
+        @media (max-width: 768px) {
+            .container { padding: 15px; }
+            h1 { font-size: 2.4em; }
+            h2 { font-size: 1.8em; }
+            .intro-section { padding: 25px; }
+            .features-grid { grid-template-columns: 1fr; }
+            .step { flex-direction: column; }
+            .step-number { margin-left: 0; margin-bottom: 15px; }
+            .start-btn { padding: 15px 40px; font-size: 1.2em; }
+        }
+    </style>
+    <!-- مكتبة three.js لإنشاء خلفية المصفوفة المتحركة -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <!-- خلفية المصفوفة المتحركة -->
+    <canvas id="matrix-bg"></canvas>
+
+    <div class="container">
+        <!-- رأس الصفحة -->
+        <header>
+            <h1 id="siteTitle">𓆰 F5M 𓆪</h1>
+            <p id="siteSubtitle" style="color: #8f8; font-size: 1.3em;">نظام إدارة حسابات فري فاير المتقدم</p>
+        </header>
+
+        <!-- قسم المقدمة -->
+        <section class="intro-section">
+            <div class="feature-icon">𓆩𓆪</div>
+            <h2>𓆰 مرحباً في نظام F5M 𓆪</h2>
+            <div class="intro-text">
+                نظام F5M هو الحل الأمثل لإدارة حسابك في لعبة فري فاير بطريقة احترافية وآمنة. تم تصميم النظام متطور يوفر لك تحكماً كاملاً في حسابك مع ضمان أقصى درجات الأمان والخصوصية. سواء كنت ترغب في تغيير وصف حسابك، إدارة قائمة أصدقائك، أو مراقبة معلومات حسابك، فإن F5M يوفر لك كل هذه المميزات وأكثر.
+            </div>
+        </section>
+
+        <!-- قسم المميزات -->
+        <section>
+            <h2>𓆰 مميزات النظام 𓆪</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h4>𓆩 أمان عالي 𓆪</h4>
+                    <p>نظام تشفير متقدم يحمي بياناتك ويمنع الوصول غير المصرح به. جميع الاتصالات مشفرة وتتم معالجة البيانات بشكل آمن.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>𓆩 سرعة فائقة 𓆪</h4>
+                    <p>أداء سريع واستجابة فورية لجميع العمليات. تم تحسين النظام للعمل بكفاءة عالية مع أقل وقت استجابة ممكن.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>𓆩 استقرار دائم 𓆪</h4>
+                    <p>بنية تحتية قوية تضمن عمل النظام على مدار الساعة دون انقطاع. نسخ احتياطي تلقائي ومراقبة مستمرة للأداء.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>𓆩 تحديثات مستمرة 𓆪</h4>
+                    <p>نظام يتم تحديثه باستمرار لدعم أحدث إصدارات فري فاير وإضافة ميزات جديدة باستمرار.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- كيفية الاستخدام -->
+        <section class="steps-section">
+            <h2>𓆰 كيفية استخدام النظام 𓆪</h2>
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h4>𓆩 تسجيل الدخول 𓆪</h4>
+                    <p>أدخل بيانات حساب فري فاير الخاص بك (الأيدي UID وكلمة المرور) للوصول إلى لوحة التحكم.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h4>𓆩 إدارة الحساب 𓆪</h4>
+                    <p>استعرض معلومات حسابك، غيّر الوصف (البايو)، وتابع إحصائياتك وأدائك في اللعبة.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h4>𓆩 إدارة الأصدقاء 𓆪</h4>
+                    <p>أضف أصدقاء جدد، أزل أصدقاء، وادير قائمة أصدقائك بسهولة وسرعة.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <h4>𓆩 الخروج الآمن 𓆪</h4>
+                    <p>تأكد من تسجيل الخروج بعد الانتهاء لحماية حسابك من أي وصول غير مصرح به.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- قسم الأمان -->
+        <section class="security-section">
+            <h3>𓆰 ضمانات الأمان والجودة 𓆪</h3>
+            <div style="margin: 20px 0;">
+                <span class="security-badge">𓆩 تشفير متقدم 𓆪</span>
+                <span class="security-badge">𓆩 اتصالات آمنة 𓆪</span>
+                <span class="security-badge">𓆩 خصوصية كاملة 𓆪</span>
+                <span class="security-badge">𓆩 أداء مستقر 𓆪</span>
+            </div>
+            <p style="color: #cfc; max-width: 800px; margin: 0 auto;">
+                نضمن لك أن بياناتك محمية بأعلى معايير الأمان. لا نقوم بتخزين كلمات المرور الخاصة بك، 
+                وجميع العمليات تتم بشكل مشفر. النظام مصمم للعمل بسلاسة مع الحفاظ على خصوصيتك التامة.
+            </p>
+        </section>
+
+        <!-- زر البدء -->
+        <div class="start-btn-container">
+            <a href="aa.html" class="start-btn">ابدأ الآن</a>
+            <p style="color: #8f8; margin-top: 15px;">انقر فوق الزر للانتقال إلى لوحة التحكم وإدارة حسابك</p>
+        </div>
+
+        <!-- تذييل الصفحة -->
+        <footer>
+            <h3>𓆰 نظام F5M لإدارة حسابات فري فاير 𓆪</h3>
+            <p style="color: #8f8; margin-top: 10px; max-width: 800px; margin-left: auto; margin-right: auto;">
+                تم تطوير هذا النظام لتقديم حل احترافي وآمن لإدارة حسابات فري فاير .
+            </p>
+            <div class="copyright">
+                جميع الحقوق محفوظة <strong>AlliFF_BOT ©2026</strong>
+            </div>
+        </footer>
+    </div>
+
+    <!-- JavaScript الكود الرئيسي -->
+    <script>
+        // ========== تهيئة خلفية المصفوفة المتحركة ==========
+        function initMatrixBackground() {
+            const canvas = document.getElementById('matrix-bg');
+            const context = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const arabicChars = 'AlliFFد5معليففريحياتحاسب01010110100101';
+            const chars = arabicChars.split('');
+            const fontSize = 16;
+            const columns = canvas.width / fontSize;
+            const drops = Array(Math.floor(columns)).fill(1);
+
+            function drawMatrix() {
+                context.fillStyle = 'rgba(5, 5, 5, 0.05)';
+                context.fillRect(0, 0, canvas.width, canvas.height);
+                context.fillStyle = '#0f0';
+                context.font = `${fontSize}px 'Courier New', monospace`;
+
+                for (let i = 0; i < drops.length; i++) {
+                    const text = chars[Math.floor(Math.random() * chars.length)];
+                    context.fillText(text, i * fontSize, drops[i] * fontSize);
+                    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                    drops[i]++;
+                }
+            }
+            setInterval(drawMatrix, 40);
+            window.addEventListener('resize', () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            });
+        }
+
+        // ========== تحميل إعدادات النصوص من localStorage ==========
+        function loadTextSettings() {
+            const savedTextSettings = localStorage.getItem('alliFF_textSettings');
+            if (savedTextSettings) {
+                const textSettings = JSON.parse(savedTextSettings);
+                document.getElementById('siteTitle').textContent = textSettings.siteTitle;
+                document.getElementById('siteSubtitle').textContent = textSettings.siteSubtitle;
+            }
+        }
+
+        // ========== تهيئة الصفحة عند التحميل ==========
+        window.onload = function() {
+            // تحميل إعدادات النصوص
+            loadTextSettings();
+            
+            // تهيئة الخلفية المتحركة
+            initMatrixBackground();
+            
+            // إضافة تأثير كتابة للنص المميز
+            const introText = document.querySelector('.intro-text');
+            const originalText = introText.innerHTML;
+            introText.innerHTML = '';
+            
+            let i = 0;
+            function typeWriter() {
+                if (i < originalText.length) {
+                    introText.innerHTML += originalText.charAt(i);
+                    i++;
+                    setTimeout(typeWriter, 20);
+                }
+            }
+            
+            // بدء تأثير الكتابة بعد ثانية
+            setTimeout(typeWriter, 1000);
+            
+            // إضافة تأثيرات للبطاقات عند التمرير
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+            
+            // تطبيق تأثيرات على البطاقات
+            document.querySelectorAll('.feature-card').forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                observer.observe(card);
+            });
+            
+            // تطبيق تأثيرات على الخطوات
+            document.querySelectorAll('.step').forEach(step => {
+                step.style.opacity = '0';
+                step.style.transform = 'translateX(20px)';
+                step.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                observer.observe(step);
+            });
+        };
+    </script>
+</body>
+</html>
